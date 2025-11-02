@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarungKu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset dan dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f2f9f2;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        /* Container utama */
+        .aplikasi {
+            width: 600px;
+            height: 100%;
+            background: #fff;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== Mobile & Tablet: full width ===== */
+        @media screen and (max-width: 768px) {
+            .aplikasi {
+                width: 100%;
+            }
+        }
+
+        /* Header */
+        .header {
+            background: #3a5f3b;
+            padding: 15px;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            position: relative;
+            color: white;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .header-atas {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .logo {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .logo img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* 🔽 Dropdown Menu */
+        .menu-dropdown {
+            position: absolute;
+            top: 50px;
+            left: 0;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: none;
+            z-index: 100;
+            min-width: 140px;
+        }
+
+        .menu-dropdown a {
+            display: block;
+            padding: 10px;
+            font-size: 14px;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .menu-dropdown a:hover {
+            background: #f0f0f0;
+        }
+
+        .ikon {
+            display: flex;
+            gap: 15px;
+            font-size: 22px;
+        }
+
+        .ikon span {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .ikon span::after {
+            content: attr(data-hitung);
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: red;
+            color: white;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .header-spanduk {
+            margin-top: 5px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .header-spanduk img {
+            width: 50%;
+        }
+
+        /* Tabs */
+        .tab-pilihan {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .tab {
+            padding: 6px 15px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            font-size: 14px;
+            background: #fff;
+            color: #333;
+        }
+
+        .tab.aktif {
+            background: red;
+            color: #fff;
+            border: none;
+        }
+
+        /* Categories scroll */
+        .kategori {
+            display: flex;
+            gap: 8px;
+            margin: 0 10px 15px;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            flex-shrink: 0;
+        }
+
+        /* Desktop: tampilkan scrollbar */
+        @media screen and (min-width: 769px) {
+            .kategori::-webkit-scrollbar {
+                height: 6px;
+            }
+
+            .kategori::-webkit-scrollbar-track {
+                background: #f1f1f1;
+                border-radius: 10px;
+            }
+
+            .kategori::-webkit-scrollbar-thumb {
+                background: #888;
+                border-radius: 10px;
+            }
+
+            .kategori::-webkit-scrollbar-thumb:hover {
+                background: #555;
+            }
+
+            /* Firefox */
+            .kategori {
+                scrollbar-width: thin;
+                scrollbar-color: #888 #f1f1f1;
+            }
+        }
+
+        .kategori::-webkit-scrollbar {
+            display: none;
+        }
+
+        .kategori div {
+            flex: 0 0 auto;
+            font-size: 13px;
+            cursor: pointer;
+            color: #444;
+            background-color: #eee;
+            border-radius: 15px;
+            padding: 5px 10px;
+        }
+
+        .kategori .aktif {
+            color: #fff;
+            background: red;
+        }
+
+        /* Scrollable content area */
+        .konten-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 10px;
+            scrollbar-width: none;
+        }
+
+        .konten-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Menu list */
+        .daftar-menu {
+            padding: 0 15px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .kartu-menu {
+            background: #fff;
+            border-radius: 15px;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .kartu-menu img {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .kartu-menu h4 {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .kartu-menu p {
+            font-size: 12px;
+            color: #444;
+        }
+
+        /* Utility */
+        .tersembunyi {
+            display: none;
+        }
+
+        /* Footer */
+        .footer {
+            background: #3a5f3b;
+            color: white;
+            text-align: center;
+            padding: 20px 10px;
+            flex-shrink: 0;
+        }
+
+        .footer .slogan {
+            font-size: 14px;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .footer-info {
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .footer-info i {
+            margin-right: 8px;
+            color: #ffd700;
+        }
+
+        .sosial {
+            color: white;
+            font-size: 20px;
+            margin: 0 8px;
+            transition: 0.3s;
+        }
+
+        .sosial a:hover {
+            color: #ffd700;
+        }
+
+        /* ===== Pop-up ===== */
+        .popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .popup-konten {
+            background: #fff;
+            width: 90%;
+            max-width: 350px;
+            border-radius: 15px;
+            position: relative;
+            text-align: center;
+            padding-bottom: 30px;
+            border: 1px solid black;
+        }
+
+        .popup-konten img {
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 10px;
+        }
+
+        .popup-konten h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .popup-konten p {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        .popup-jumlah {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .popup-jumlah button {
+            padding: 5px 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .popup-jumlah input {
+            width: 50px;
+            text-align: center;
+            font-size: 16px;
+            padding: 3px;
+        }
+
+        .tambah-keranjang {
+            background: #3a5f3b;
+            color: #fff;
+            border: none;
+            padding: 10px;
+            width: 90%;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .tutup-tombol {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 22px;
+            cursor: pointer;
+            background-color: #eee;
+            border-radius: 100%;
+            height: 30px;
+            width: 30px;
+            padding-top: 2px;
+            border: 1px solid black;
+        }
+
+        /* Hidden */
+        .tersembunyi {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="aplikasi">
+        <div class="header">
+            <div class="header-atas">
+                <div class="logo" id="tombolLogo">
+                    <img src="Gambar WhatsApp 2025-08-28 pukul 21.07.30_c31c23b1.jpg" alt="Logo Warung">
+                    <div class="menu-dropdown" id="menuDropdown">
+                        <a href="Gambar WhatsApp 2025-08-28 pukul 21.07.30_c31c23b1.jpg" target="_blank">Lihat Gambar</a>
+                        <a href="login.html">Login</a>
+                    </div>
+                </div>
+                <div class="ikon">
+                    <span data-hitung="2"><i class="fas fa-shopping-cart"></i></span>
+                    <span data-hitung="4"><i class="fas fa-bell"></i></span>
+                </div>
+            </div>
+            <div class="header-spanduk">
+                <img src="pngtree-female-friends-hanging-out-in-cafe-png-image_6327021.png" alt="Banner">
+            </div>
+
+            <div class="tab-pilihan">
+                <div class="tab aktif" data-tab="makanan">Makanan</div>
+                <div class="tab" data-tab="minuman">Minuman</div>
+            </div>
+        </div>
+
+        <div class="kategori" id="daftarKategori"></div>
+
+        <div class="konten-scroll">
+            <div class="daftar-menu">
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Rice Bowls" data-nama="Nasi Goreng" data-harga="25000"><img src="nasi-goreng-recipe.jpg"><h4>Nasi Goreng</h4><p>Rp.25.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Rice Bowls" data-nama="Nasi Ayam" data-harga="28000"><img src="Nasi-Goreng-4-b-scaled.jpg"><h4>Nasi Ayam</h4><p>Rp.28.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Rice Bowls" data-nama="Nasi Teri" data-harga="22000"><img src="Nasi-Goreng-Indonesian-Fried-Rice-SQ.jpg"><h4>Nasi Teri</h4><p>Rp.22.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Rice Bowls" data-nama="Nasi Uduk" data-harga="20000"><img src="nationalgericht-malaysia-nasi-goreng-506b.jpg"><h4>Nasi Uduk</h4><p>Rp.20.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Rice Bowls" data-nama="Nasi Rendang" data-harga="35000"><img src="nasgor.jpg"><h4>Nasi Rendang</h4><p>Rp.35.000</p></div>
+
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Main Course" data-nama="Ayam Bakar" data-harga="30000"><img src="ayam-bakar.jpg"><h4>Ayam Bakar</h4><p>Rp.30.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Main Course" data-nama="Sate Ayam" data-harga="28000"><img src="sate-ayam.jpg"><h4>Sate Ayam</h4><p>Rp.28.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Main Course" data-nama="Soto Ayam" data-harga="25000"><img src="soto.jpg"><h4>Soto Ayam</h4><p>Rp.25.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Main Course" data-nama="Sop Iga" data-harga="45000"><img src="sop-iga.jpg"><h4>Sop Iga</h4><p>Rp.45.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Main Course" data-nama="Ikan Bakar" data-harga="40000"><img src="ikan-bakar.jpg"><h4>Ikan Bakar</h4><p>Rp.40.000</p></div>
+
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Snack" data-nama="Pisang Goreng" data-harga="12000"><img src="pisang-goreng.jpg"><h4>Pisang Goreng</h4><p>Rp.12.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Snack" data-nama="Bakwan" data-harga="10000"><img src="bakwan.jpg"><h4>Bakwan</h4><p>Rp.10.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Snack" data-nama="Tahu Isi" data-harga="10000"><img src="tahu-isi.jpg"><h4>Tahu Isi</h4><p>Rp.10.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Snack" data-nama="Risoles" data-harga="15000"><img src="risoles.jpg"><h4>Risoles</h4><p>Rp.15.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Snack" data-nama="Kentang Goreng" data-harga="18000"><img src="kentang-goreng.jpg"><h4>Kentang Goreng</h4><p>Rp.18.000</p></div>
+
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Dessert" data-nama="Puding" data-harga="15000"><img src="puding.jpg"><h4>Puding</h4><p>Rp.15.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Dessert" data-nama="Cheesecake" data-harga="30000"><img src="cheesecake.jpg"><h4>Cheesecake</h4><p>Rp.30.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Dessert" data-nama="Brownies" data-harga="25000"><img src="brownies.jpg"><h4>Brownies</h4><p>Rp.25.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Dessert" data-nama="Ice Cream" data-harga="20000"><img src="ice-cream.jpg"><h4>Ice Cream</h4><p>Rp.20.000</p></div>
+                <div class="kartu-menu" data-tipe="makanan" data-kategori="Dessert" data-nama="Tiramisu" data-harga="35000"><img src="tiramisu.jpg"><h4>Tiramisu</h4><p>Rp.35.000</p></div>
+
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Classic" data-nama="Kopi Hitam" data-harga="12000"><img src="kopi-hitam.jpg"><h4>Kopi Hitam</h4><p>Rp.12.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Classic" data-nama="Cappuccino" data-harga="20000"><img src="cappuccino.jpg"><h4>Cappuccino</h4><p>Rp.20.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Classic" data-nama="Cafe Latte" data-harga="22000"><img src="latte.jpg"><h4>Cafe Latte</h4><p>Rp.22.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Classic" data-nama="Espresso" data-harga="15000"><img src="espresso.jpg"><h4>Espresso</h4><p>Rp.15.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Classic" data-nama="Americano" data-harga="18000"><img src="americano.jpg"><h4>Americano</h4><p>Rp.18.000</p></div>
+
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Signature" data-nama="Kopi Gula Aren" data-harga="25000"><img src="kopi-gula-aren.jpg"><h4>Kopi Gula Aren</h4><p>Rp.25.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Signature" data-nama="Red Velvet" data-harga="28000"><img src="red-velvet.jpg"><h4>Red Velvet</h4><p>Rp.28.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Signature" data-nama="Matcha Latte" data-harga="30000"><img src="matcha-latte.jpg"><h4>Matcha Latte</h4><p>Rp.30.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Signature" data-nama="Salted Caramel" data-harga="32000"><img src="salted-caramel.jpg"><h4>Salted Caramel</h4><p>Rp.32.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Signature" data-nama="Hazelnut Latte" data-harga="30000"><img src="hazelnut-latte.jpg"><h4>Hazelnut Latte</h4><p>Rp.30.000</p></div>
+
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Not Coffee" data-nama="Susu Milo" data-harga="18000"><img src="susu-milo.jpg"><h4>Susu Milo</h4><p>Rp.18.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Not Coffee" data-nama="Susu Jahe" data-harga="15000"><img src="susu-jahe.jpg"><h4>Susu Jahe</h4><p>Rp.15.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Not Coffee" data-nama="Susu Coklat" data-harga="18000"><img src="susu-coklat.jpg"><h4>Susu Coklat</h4><p>Rp.18.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Not Coffee" data-nama="Milkshake Strawberry" data-harga="25000"><img src="milkshake-strawberry.jpg"><h4>Milkshake Strawberry</h4><p>Rp.25.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Not Coffee" data-nama="Milkshake Vanilla" data-harga="25000"><img src="milkshake-vanilla.jpg"><h4>Milkshake Vanilla</h4><p>Rp.25.000</p></div>
+
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Mocktails" data-nama="Mojito" data-harga="28000"><img src="mojito.jpg"><h4>Mojito</h4><p>Rp.28.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Mocktails" data-nama="Tropical Sunrise" data-harga="30000"><img src="sunrise.jpg"><h4>Tropical Sunrise</h4><p>Rp.30.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Mocktails" data-nama="Virgin Mary" data-harga="35000"><img src="virgin-mary.jpg"><h4>Virgin Mary</h4><p>Rp.35.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Mocktails" data-nama="Blue Ocean" data-harga="32000"><img src="blue-ocean.jpg"><h4>Blue Ocean</h4><p>Rp.32.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Mocktails" data-nama="Fruit Punch" data-harga="28000"><img src="fruit-punch.jpg"><h4>Fruit Punch</h4><p>Rp.28.000</p></div>
+
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Tea Based" data-nama="Teh Manis" data-harga="10000"><img src="teh-manis.jpg"><h4>Teh Manis</h4><p>Rp.10.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Tea Based" data-nama="Lemon Tea" data-harga="15000"><img src="lemon-tea.jpg"><h4>Lemon Tea</h4><p>Rp.15.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Tea Based" data-nama="Green Tea" data-harga="20000"><img src="green-tea.jpg"><h4>Green Tea</h4><p>Rp.20.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Tea Based" data-nama="Thai Tea" data-harga="22000"><img src="thai-tea.jpg"><h4>Thai Tea</h4><p>Rp.22.000</p></div>
+                <div class="kartu-menu" data-tipe="minuman" data-kategori="Tea Based" data-nama="Jasmine Tea" data-harga="18000"><img src="jasmine-tea.jpg"><h4>Jasmine Tea</h4><p>Rp.18.000</p></div>
+            </div>
+
+            <footer class="footer">
+                <p class="slogan">"Hidangan Lezat, Harga Bersahabat"</p>
+                <div class="footer-info">
+                    <p><i class="fas fa-map-marker-alt"></i> Jl. Merdeka No. 123, Jakarta</p>
+                    <p><i class="fas fa-clock"></i> Buka: 08.00 - 22.00</p>
+                    <p><i class="fas fa-phone"></i> 0812-3456-7890</p>
+                </div>
+                <div class="sosial">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <div class="popup tersembunyi" id="popupDetail">
+        <div class="popup-konten">
+            <span class="tutup-tombol" id="tutupPopup">&times;</span>
+            <img src="" alt="Makanan" id="popupGambar">
+            <h2 id="popupNama">Nama Makanan</h2>
+            <p id="popupDeskripsi">Deskripsi makanan</p>
+            <p id="popupHarga">Rp.0</p>
+            <div class="popup-jumlah">
+                <button id="kurangi">-</button>
+                <input type="text" id="jumlah" value="1" min="1">
+                <button id="tambah">+</button>
+            </div>
+            <button class="tambah-keranjang">Masukkan Keranjang</button>
+        </div>
+    </div>
+
+    <script>
+        // ==== Dropdown Logo ====
+        const tombolLogo = document.getElementById("tombolLogo");
+        const menuDropdown = document.getElementById("menuDropdown");
+        tombolLogo.addEventListener("click", (e) => {
+            e.stopPropagation();
+            menuDropdown.style.display = menuDropdown.style.display === "block" ? "none" : "block";
+        });
+        document.addEventListener("click", () => {
+            menuDropdown.style.display = "none";
+        });
+
+        // ==== Tab & Kategori Dinamis ====
+        const tabPilihan = document.querySelectorAll(".tab");
+        const daftarKategori = document.getElementById("daftarKategori");
+        const kartuMenu = document.querySelectorAll(".kartu-menu");
+
+        const kategoriMakanan = ["Rice Bowls", "Main Course", "Snack", "Dessert"];
+        const kategoriMinuman = ["Classic", "Signature", "Not Coffee", "Mocktails", "Tea Based"];
+
+        let tabAktif = "makanan";
+        let kategoriAktif = "Rice Bowls";
+
+        function aturKategori(tab) {
+            daftarKategori.innerHTML = "";
+            const daftarKategoriTab = tab === "makanan" ? kategoriMakanan : kategoriMinuman;
+            daftarKategoriTab.forEach((kat, i) => {
+                const div = document.createElement("div");
+                div.textContent = kat;
+                div.dataset.kategori = kat;
+                if (i === 0) {
+                    div.classList.add("aktif");
+                    kategoriAktif = kat;
+                }
+                div.addEventListener("click", () => {
+                    [...daftarKategori.children].forEach(c => c.classList.remove("aktif"));
+                    div.classList.add("aktif");
+                    kategoriAktif = kat;
+                    saringMenu();
+                });
+                daftarKategori.appendChild(div);
+            });
+        }
+
+        function saringMenu() {
+            kartuMenu.forEach(kartu => {
+                const tipe = kartu.dataset.tipe;
+                const kategori = kartu.dataset.kategori;
+                if (tipe === tabAktif && kategori === kategoriAktif) {
+                    kartu.classList.remove("tersembunyi");
+                } else {
+                    kartu.classList.add("tersembunyi");
+                }
+            });
+        }
+
+        tabPilihan.forEach(tab => {
+            tab.addEventListener("click", () => {
+                tabPilihan.forEach(t => t.classList.remove("aktif"));
+                tab.classList.add("aktif");
+                tabAktif = tab.dataset.tab;
+                aturKategori(tabAktif);
+                saringMenu();
+            });
+        });
+
+        // inisial
+        aturKategori("makanan");
+        saringMenu();
+
+        // Pop-up Elements
+        const popup = document.getElementById("popupDetail");
+        const popupGambar = document.getElementById("popupGambar");
+        const popupNama = document.getElementById("popupNama");
+        const popupDeskripsi = document.getElementById("popupDeskripsi");
+        const popupHarga = document.getElementById("popupHarga");
+        const inputJumlah = document.getElementById("jumlah");
+        const tutupPopup = document.getElementById("tutupPopup");
+        const tombolKurangi = document.getElementById("kurangi");
+        const tombolTambah = document.getElementById("tambah");
+
+        // Fungsi menampilkan pop-up
+        kartuMenu.forEach(kartu => {
+            kartu.addEventListener("click", () => {
+                popupGambar.src = kartu.querySelector("img").src;
+                popupNama.textContent = kartu.querySelector("h4").textContent;
+                popupHarga.textContent = kartu.querySelector("p").textContent;
+                popupDeskripsi.textContent = "Deskripsi makanan belum tersedia"; // bisa diganti sesuai data
+                inputJumlah.value = 1;
+                popup.classList.remove("tersembunyi");
+            });
+        });
+
+        // Tutup Pop-up
+        tutupPopup.addEventListener("click", () => {
+            popup.classList.add("tersembunyi");
+        });
+
+        // Tambah / Kurangi
+        tombolTambah.addEventListener("click", () => {
+            inputJumlah.value = parseInt(inputJumlah.value) + 1;
+        });
+        tombolKurangi.addEventListener("click", () => {
+            if (inputJumlah.value > 1) {
+                inputJumlah.value = parseInt(inputJumlah.value) - 1;
+            }
+        });
+
+        // Opsional: klik di luar pop-up untuk menutup
+        popup.addEventListener("click", (e) => {
+            if (e.target === popup) {
+                popup.classList.add("tersembunyi");
+            }
+        });
+
+        // ===== Keranjang =====
+        const ikonKeranjang = document.querySelector(".ikon span:first-child"); // ikon keranjang
+        let keranjang = new Set(); // menyimpan produk unik
+
+        const tombolTambahKeranjang = document.querySelector(".tambah-keranjang");
+
+        tombolTambahKeranjang.addEventListener("click", () => {
+            const namaProduk = popupNama.textContent;
+
+            if (!keranjang.has(namaProduk)) {
+                keranjang.add(namaProduk); // tambah produk baru
+            }
+
+            // Update badge
+            const badge = ikonKeranjang.querySelector(".badge");
+            if(badge) badge.remove();
+
+            if (keranjang.size > 0) {
+                let spanBadge = document.createElement("span");
+                spanBadge.classList.add("badge");
+                spanBadge.textContent = keranjang.size;
+                spanBadge.style.cssText = `
+                    position: absolute;
+                    top: -8px;
+                    right: -10px;
+                    background: red;
+                    color: white;
+                    font-size: 10px;
+                    padding: 2px 5px;
+                    border-radius: 50%;
+                `;
+                ikonKeranjang.appendChild(spanBadge);
+            }
+
+            popup.classList.add("tersembunyi"); // tutup popup
+        });
+    </script>
+</body>
+</html>
